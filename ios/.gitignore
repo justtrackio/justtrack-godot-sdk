@@ -1,0 +1,7 @@
+# scons intermediates + outputs (shipped copies live in addon/)
+.sconsign.dblite
+build/
+bin/
+
+# Bootstrap Godot source clone + CocoaPods install used by build-ios.sh
+.build/

@@ -1,0 +1,11 @@
+framework module JustTrackSDK {
+  umbrella header "JustTrackSDK.h"
+  export *
+
+  module * { export * }
+}
+
+module JustTrackSDK.Swift {
+  header "JustTrackSDK-Swift.h"
+  requires objc
+}

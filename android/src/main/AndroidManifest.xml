@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!--
+        Godot Android Plugin v2 registration. The `name` must match the
+        singleton name used from GDScript via `Engine.get_singleton(...)`.
+        -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.JustTrackSdk"
+            android:value="io.justtrack.godot.JusttrackGodotPlugin" />
+    </application>
+</manifest>

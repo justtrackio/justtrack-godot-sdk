@@ -1,0 +1,16 @@
+# Godot editor cache (per-machine, regenerated on open)
+.godot/
+
+android/
+
+# Export outputs
+.export/
+
+# Export signing credentials — sensitive, never commit
+export_credentials.cfg
+
+# Local SDK tokens — sensitive, never commit
+example_config.json
+
+# Addon mirror regenerated from addon/ by scripts/sync-example.sh
+addons/justtrack_sdk/

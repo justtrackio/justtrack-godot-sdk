@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.library' version '8.2.2'
+    id 'org.jetbrains.kotlin.android' version '2.1.20'
+}
+
+android {
+    namespace = "io.justtrack.godot"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        buildConfig = false
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+    maven { url 'https://sdk.justtrack.io/maven' }
+}
+
+dependencies {
+    // Godot Android Plugin v2 API (provided by the engine at runtime).
+    compileOnly "org.godotengine:godot:4.3.0.stable"
+
+    // Native justtrack Android SDK — resolved transitively in the exported app
+    // via the [dependencies] block of our .gdap, and during local development here.
+    implementation "io.justtrack:justtrack-android-sdk:7.1.0"
+}
+
+// Copy the built release AAR into the addon/ folder so users can ship it.
+tasks.register("copyAarToAddon", Copy) {
+    dependsOn "assembleRelease"
+    from("$buildDir/outputs/aar/") {
+        include "*-release.aar"
+    }
+    into "${rootProject.projectDir}/../addons/justtrack_sdk/android"
+    rename { "JustTrackSdkGodotPlugin.aar" }
+}

@@ -1,0 +1,23 @@
+[config]
+name="JustTrackSdk"
+binary="JustTrackGodot.xcframework"
+initialization="register_justtrack_types"
+deinitialization="unregister_justtrack_types"
+use_swift_runtime=true
+
+[dependencies]
+linked=[]
+embedded=["JustTrackSDK.xcframework"]
+system=[
+    "AdServices.framework",
+    "AdSupport.framework",
+    "AppTrackingTransparency.framework",
+    "CoreTelephony.framework",
+    "CryptoKit.framework",
+    "StoreKit.framework",
+    "SystemConfiguration.framework"
+]
+capabilities=[]
+files=[]
+linker_flags=[]
+

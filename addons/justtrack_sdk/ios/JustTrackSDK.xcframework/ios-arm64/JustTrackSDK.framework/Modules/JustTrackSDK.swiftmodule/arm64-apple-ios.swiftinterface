@@ -1,0 +1,556 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.1.2 effective-5.10 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+// swift-module-flags: -target arm64-apple-ios12.0 -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name JustTrackSDK
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -interface-compiler-version 6.1.2
+import AdServices
+import AdSupport
+import AppTrackingTransparency
+import CommonCrypto
+import Compression
+import CoreTelephony
+import CryptoKit
+import Darwin
+import Foundation
+@_exported import JustTrackSDK
+import MachO
+import MetricKit
+import SQLite3
+import StoreKit
+import Swift
+import SystemConfiguration
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+import os.log
+import os
+public class AdImpression {
+  public init(unit: Swift.String, sdkName: Swift.String)
+  convenience public init(unit: JustTrackSDK.AdUnit, sdkName: Swift.String)
+  public func set(network: Swift.String?) -> Self
+  public func set(placement: Swift.String?) -> Self
+  public func set(testGroup: Swift.String?) -> Self
+  public func set(segmentName: Swift.String?) -> Self
+  public func set(instanceName: Swift.String?) -> Self
+  public func set(bundleId: Swift.String?) -> Self
+  public func set(revenue: JustTrackSDK.Money?) -> Self
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers @objc final public class AdTrackingEventPublisher : ObjectiveC.NSObject {
+  @objc public static let shared: JustTrackSDK.AdTrackingEventPublisher
+  @objc final public func setAdTrackingAuthorizationRequestRunning(_ running: Swift.Bool)
+  @objc final public func onRequestAdTrackingPermission()
+  @objc final public func onAuthorizeGettingAdTrackingPermission()
+  @objc final public func onRestrictGettingAdTrackingPermission()
+  @objc final public func onRevokeGettingAdTrackingPermission()
+  @objc final public func onDenyGettingAdTrackingPermission()
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers @objc public class AdTrackingPermissionRequesterImpl : ObjectiveC.NSObject {
+  @objc deinit
+  @objc public func applicationDidBecomeActive()
+}
+public enum AdUnit : Swift.String {
+  case banner
+  case interstitial
+  case rewarded
+  case rewardedInterstitial
+  case native
+  case appOpen
+  public init?(rawValue: Swift.String)
+  public typealias RawValue = Swift.String
+  public var rawValue: Swift.String {
+    get
+  }
+}
+@_inheritsConvenienceInitializers @objc public class AdjoeIntegration : ObjectiveC.NSObject {
+  @objc public static func registerWithSDK(callback: @escaping () -> Swift.Void)
+  @objc public static func impressionDidSucceed(_ adFormat: Swift.String, adNetwork: Swift.String, placement: Swift.String, appId: Swift.String)
+  @objc public static func integrationFailed(_ message: Swift.String, version: Swift.String?)
+  @objc public static func integrationSucceeded(_ version: Swift.String)
+  @objc override dynamic public init()
+  @objc deinit
+}
+public protocol AdvertiserIdInfo {
+  var advertiserId: Swift.String? { get }
+  var isLimitedAdTracking: Swift.Bool { get }
+}
+public typealias Dimensions = [Swift.String : Swift.String]
+@_hasMissingDesignatedInitializers public class AppEvent {
+  public init(_ name: Swift.String)
+  public init(name: Swift.String, value: Swift.Double, unit: JustTrackSDK.Unit)
+  public init(name: Swift.String, money: JustTrackSDK.Money)
+  public init(name: Swift.String, dimensions: JustTrackSDK.Dimensions, value: Swift.Double? = nil, unit: JustTrackSDK.Unit? = nil, currency: Swift.String? = nil)
+  public func add(dimension: JustTrackSDK.Dimension, value: Swift.String) -> JustTrackSDK.AppEvent
+  public func add(dimension: Swift.String, value: Swift.String) -> JustTrackSDK.AppEvent
+  public func remove(dimension: JustTrackSDK.Dimension) -> JustTrackSDK.AppEvent
+  public func remove(dimension: Swift.String) -> JustTrackSDK.AppEvent
+  public func set(value: Swift.Double?, unit: JustTrackSDK.Unit) -> JustTrackSDK.AppEvent
+  public func set(money: JustTrackSDK.Money) -> JustTrackSDK.AppEvent
+  public func set(count: Swift.Double) -> JustTrackSDK.AppEvent
+  public func set(seconds: Swift.Double) -> JustTrackSDK.AppEvent
+  public func set(milliseconds: Swift.Double) -> JustTrackSDK.AppEvent
+  public func validate() throws
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class JtProgressionEvent : JustTrackSDK.AppEvent {
+  public enum Action : Swift.String {
+    case start
+    case complete
+    case fail
+    public init?(rawValue: Swift.String)
+    public typealias RawValue = Swift.String
+    public var rawValue: Swift.String {
+      get
+    }
+  }
+  convenience public init(jtAction: JustTrackSDK.JtProgressionEvent.Action, jtProgression1: Swift.String? = nil, jtProgression2: Swift.String? = nil, jtProgression3: Swift.String? = nil, duration: Swift.Double, unit: JustTrackSDK.TimeUnitGroup)
+  convenience public init(jtAction: JustTrackSDK.JtProgressionEvent.Action, jtProgression1: Swift.String? = nil, jtProgression2: Swift.String? = nil, jtProgression3: Swift.String? = nil)
+  public init(jtAction: Swift.String, jtProgression1: Swift.String? = nil, jtProgression2: Swift.String? = nil, jtProgression3: Swift.String? = nil, duration: Swift.Double, unit: JustTrackSDK.TimeUnitGroup)
+  public init(jtAction: Swift.String, jtProgression1: Swift.String? = nil, jtProgression2: Swift.String? = nil, jtProgression3: Swift.String? = nil)
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class JtResourceEvent : JustTrackSDK.AppEvent {
+  public init(jtAction: Swift.String, jtItemType: Swift.String? = nil, jtItemName: Swift.String? = nil, jtItemId: Swift.String? = nil, count: Swift.Double)
+  public init(jtAction: Swift.String, jtItemType: Swift.String? = nil, jtItemName: Swift.String? = nil, jtItemId: Swift.String? = nil)
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class JtPurchaseEvent : JustTrackSDK.AppEvent {
+  public init(jtAction: Swift.String, jtProductId: Swift.String, jtToken: Swift.String? = nil, jtProductType: Swift.String, count: Swift.Double)
+  public init(jtAction: Swift.String, jtProductId: Swift.String, jtToken: Swift.String? = nil, jtProductType: Swift.String)
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class JtAdEvent : JustTrackSDK.AppEvent {
+  public init(jtAction: Swift.String, jtAdBundleId: Swift.String? = nil, jtAdInstanceName: Swift.String? = nil, jtAdNetwork: Swift.String? = nil, jtAdPlacement: Swift.String? = nil, jtAdSdk: Swift.String? = nil, jtAdSegment: Swift.String? = nil, jtAdUnit: Swift.String? = nil, jtAdTestGroup: Swift.String? = nil, duration: Swift.Double, unit: JustTrackSDK.TimeUnitGroup)
+  public init(jtAction: Swift.String, jtAdBundleId: Swift.String? = nil, jtAdInstanceName: Swift.String? = nil, jtAdNetwork: Swift.String? = nil, jtAdPlacement: Swift.String? = nil, jtAdSdk: Swift.String? = nil, jtAdSegment: Swift.String? = nil, jtAdUnit: Swift.String? = nil, jtAdTestGroup: Swift.String? = nil)
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class JtLoginEvent : JustTrackSDK.AppEvent {
+  public init(jtAction: Swift.String, jtMethod: Swift.String? = nil)
+  @objc deinit
+}
+public protocol AppVersion {
+  var code: Swift.String { get }
+  var name: Swift.String { get }
+}
+extension JustTrackSDK.AppVersion {
+  public func equals(_ version: any JustTrackSDK.AppVersion) -> Swift.Bool
+}
+public protocol AttributionResponse {
+  var userType: Swift.String { get }
+  var isRedownload: Swift.Bool { get }
+  var campaign: JustTrackSDK.Campaign { get }
+  var type: Swift.String { get }
+  var channel: JustTrackSDK.Channel { get }
+  var partner: JustTrackSDK.Partner { get }
+  var sourceId: Swift.String? { get }
+  var sourceBundleId: Swift.String? { get }
+  var sourcePlacement: Swift.String? { get }
+  var adsetId: Swift.String? { get }
+  var createdAt: Foundation.Date { get }
+}
+public struct Campaign {
+  public let id: Swift.Int
+  public let name: Swift.String
+  public let type: Swift.String
+  public let isOrganic: Swift.Bool
+  public init(id: Swift.Int, name: Swift.String, type: Swift.String, organic: Swift.Bool)
+}
+public struct Channel {
+  public let id: Swift.Int
+  public let name: Swift.String
+  public let isIncent: Swift.Bool
+  public init(id: Swift.Int, name: Swift.String, incent: Swift.Bool)
+}
+public struct Partner {
+  public let id: Swift.Int
+  public let name: Swift.String
+  public init(id: Swift.Int, name: Swift.String)
+}
+public enum Dimension : Swift.Int {
+  case jtAction
+  case jtAdBundleId
+  case jtAdInstanceName
+  case jtAdNetwork
+  case jtAdPlacement
+  case jtAdSdk
+  case jtAdSegment
+  case jtAdTestGroup
+  case jtAdUnit
+  case jtCategory
+  case jtContext
+  case jtDetail
+  case jtItemId
+  case jtItemName
+  case jtItemType
+  case jtLocation
+  case jtMethod
+  case jtProductId
+  case jtProductType
+  case jtProgression1
+  case jtProgression2
+  case jtProgression3
+  case jtState
+  case jtToken
+  case jtTrigger
+  case jtUrl
+  public init?(rawValue: Swift.Int)
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
+public enum TimeoutResult<Success, Failure> where Failure : Swift.Error {
+  case success(Success)
+  case failure(Failure)
+  case timeout
+}
+public struct Future<Value> {
+  public typealias Result = Swift.Result<Value, any Swift.Error>
+  public typealias ObserveCallback = (JustTrackSDK.Future<Value>.Result) -> Swift.Void
+  public typealias ObserveCallbackWithTimeout = (JustTrackSDK.TimeoutResult<Value, any Swift.Error>) -> Swift.Void
+  public var isFulfilled: Swift.Bool {
+    get
+  }
+  public func observe(on queue: Dispatch.DispatchQueue? = nil, using handler: @escaping JustTrackSDK.Future<Value>.ObserveCallback)
+  public func observeWithTimeout(on queue: Dispatch.DispatchQueue? = nil, timeout: Foundation.TimeInterval, using handler: @escaping JustTrackSDK.Future<Value>.ObserveCallbackWithTimeout)
+  @available(iOS 13.0, *)
+  public func async() async throws -> Value
+}
+public class FutureImpl<Value> {
+  public var isFulfilled: Swift.Bool {
+    get
+  }
+  public init(_ value: Value? = nil)
+  @discardableResult
+  public func resolve(_ value: Value) -> JustTrackSDK.Future<Value>
+  @discardableResult
+  public func reject(_ error: any Swift.Error) -> JustTrackSDK.Future<Value>
+  public func toFuture() -> JustTrackSDK.Future<Value>
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class JustTrack {
+  public static func requestTrackingAuthorization(_ onAuthorized: @escaping (Swift.Bool) -> Swift.Void)
+  public static func getInstance() -> (any JustTrackSDK.JustTrackSdk)?
+  @objc deinit
+}
+public enum JustTrackError : Swift.Error, Swift.CustomStringConvertible, Foundation.LocalizedError, Swift.Equatable {
+  case badApiToken(Swift.String)
+  case custom(Swift.String)
+  case missingBundleIdentifier
+  case notOnMainThread
+  case stopped
+  public static func == (a: JustTrackSDK.JustTrackError, b: JustTrackSDK.JustTrackError) -> Swift.Bool
+}
+extension JustTrackSDK.JustTrackError {
+  public var description: Swift.String {
+    get
+  }
+  public var errorDescription: Swift.String? {
+    get
+  }
+}
+@objc public class JustTrackErrorWrapper : ObjectiveC.NSObject, Foundation.LocalizedError {
+  final public let error: any Swift.Error
+  public init(_ error: any Swift.Error)
+  @objc override dynamic public var description: Swift.String {
+    @objc get
+  }
+  public var errorDescription: Swift.String? {
+    get
+  }
+  @objc deinit
+}
+public protocol JustTrackSdk : AnyObject {
+  @available(*, deprecated)
+  var testGroupId: Swift.Int? { get }
+  var attribution: JustTrackSDK.Future<any JustTrackSDK.AttributionResponse> { get }
+  var retargetingParameters: JustTrackSDK.Future<(any JustTrackSDK.RetargetingParameters)?> { get }
+  var preliminaryRetargetingParameters: (any JustTrackSDK.PreliminaryRetargetingParameters)? { get }
+  var appVersionAtInstall: any JustTrackSDK.AppVersion { get }
+  var sdkVersion: any JustTrackSDK.Version { get }
+  var remoteConfig: any JustTrackSDK.JusttrackRemoteConfig { get }
+  func anonymize() -> JustTrackSDK.Future<Swift.Void>
+  func isRunning() -> Swift.Bool
+  func register(attributionListener: @escaping (any JustTrackSDK.AttributionResponse) -> Swift.Void) -> any JustTrackSDK.Subscription
+  func register(retargetingParametersListener: @escaping (any JustTrackSDK.RetargetingParameters) -> Swift.Void) -> any JustTrackSDK.Subscription
+  func register(preliminaryRetargetingParametersListener: @escaping (any JustTrackSDK.PreliminaryRetargetingParameters) -> Swift.Void) -> any JustTrackSDK.Subscription
+  func shutdown()
+  func set(userId: Swift.String) -> JustTrackSDK.Future<Swift.Void>
+  func set(firebaseAppInstanceId: Swift.String) -> JustTrackSDK.Future<Swift.Void>
+  func set(odmInfo: Swift.String) -> JustTrackSDK.Future<Swift.Void>
+  func set(automaticInAppPurchaseTracking: Swift.Bool)
+  func start()
+  func stop()
+  @available(*, deprecated, renamed: "track")
+  @discardableResult
+  func publish(event: JustTrackSDK.AppEvent) -> JustTrackSDK.Future<Swift.Void>
+  @discardableResult
+  func track(event: JustTrackSDK.AppEvent) -> JustTrackSDK.Future<Swift.Void>
+  @discardableResult
+  func forward(adImpression: JustTrackSDK.AdImpression) -> JustTrackSDK.Future<Swift.Void>
+  func getInstallInstanceId() -> JustTrackSDK.Future<Swift.String>
+  func getAdvertiserIdInfo() -> JustTrackSDK.Future<any JustTrackSDK.AdvertiserIdInfo>
+  func setExperimentVariant(experiment: Swift.String, variant: Swift.String, tags: [Swift.String], happenedAt: Foundation.Date?) -> JustTrackSDK.Future<Swift.Void>
+  @available(iOS 15.0, *)
+  @discardableResult
+  func forward(transaction: StoreKit.Transaction) -> Swift.Result<Swift.Void, any Swift.Error>
+  @available(iOS 15.0, *)
+  @discardableResult
+  func forward(transactionId: Swift.String, productId: Swift.String, quantity: Swift.Int) -> Swift.Result<Swift.Void, any Swift.Error>
+  @discardableResult
+  func integrate(with adapter: any JustTrackSDK.JusttrackAdapter) -> JustTrackSDK.Future<Swift.Void>
+}
+extension JustTrackSDK.JustTrackSdk {
+  @discardableResult
+  public func track(eventName: Swift.String) -> JustTrackSDK.Future<Swift.Void>
+  @discardableResult
+  public func track(eventName: Swift.String, dimensions: JustTrackSDK.Dimensions) -> JustTrackSDK.Future<Swift.Void>
+  public func setExperimentVariant(experiment: Swift.String, variant: Swift.String) -> JustTrackSDK.Future<Swift.Void>
+  public func setExperimentVariant(experiment: Swift.String, variant: Swift.String, tags: [Swift.String]) -> JustTrackSDK.Future<Swift.Void>
+}
+public protocol JusttrackAdapter {
+  func integrate(sdk: any JustTrackSDK.JustTrackSdk, logger: any JustTrackSDK.Logger) -> JustTrackSDK.Future<Swift.Void>
+}
+public struct JusttrackRemoteConfigSettings {
+  public static let defaultMinFetchIntervalInSec: Swift.Double
+  public var minFetchIntervalInSec: Foundation.TimeInterval
+  public init(minFetchIntervalInSec: Foundation.TimeInterval = JusttrackRemoteConfigSettings.defaultMinFetchIntervalInSec)
+}
+@_hasMissingDesignatedInitializers final public class JusttrackExperimentAssignment {
+  final public let experimentId: Swift.String
+  final public let configKey: Swift.String
+  final public let configValue: Swift.String
+  final public var isPending: Swift.Bool {
+    get
+  }
+  final public var stringValue: Swift.String {
+    get
+  }
+  final public var intValue: Swift.Int? {
+    get
+  }
+  final public var doubleValue: Swift.Double? {
+    get
+  }
+  final public var boolValue: Swift.Bool? {
+    get
+  }
+  @objc deinit
+}
+public protocol JusttrackRemoteConfig {
+  var allAssignments: [JustTrackSDK.JusttrackExperimentAssignment] { get }
+  func fetch(completion: @escaping ((any Swift.Error)?) -> Swift.Void)
+  @available(iOS 13.0, *)
+  func fetch() async throws
+  func get(configKey: Swift.String) -> JustTrackSDK.JusttrackExperimentAssignment?
+  func getString(configKey: Swift.String) -> Swift.String?
+  func getBool(configKey: Swift.String) -> Swift.Bool?
+  func getInt(configKey: Swift.String) -> Swift.Int?
+  func getDouble(configKey: Swift.String) -> Swift.Double?
+  func activate(_ assignments: [JustTrackSDK.JusttrackExperimentAssignment], completion: @escaping ((any Swift.Error)?) -> Swift.Void)
+  @available(iOS 13.0, *)
+  func activate(_ assignments: [JustTrackSDK.JusttrackExperimentAssignment]) async throws
+  func activate(experimentIds: [Swift.String], completion: @escaping ((any Swift.Error)?) -> Swift.Void)
+  @available(iOS 13.0, *)
+  func activate(experimentIds: [Swift.String]) async throws
+  func fetchAndActivate(completion: @escaping ((any Swift.Error)?) -> Swift.Void)
+  @available(iOS 13.0, *)
+  func fetchAndActivate() async throws
+  func setConfig(_ settings: JustTrackSDK.JusttrackRemoteConfigSettings)
+}
+public protocol Logger : AnyObject {
+  func debug(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  func info(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  func warn(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  func error(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  func error(_ message: Swift.String, _ exception: any Swift.Error, _ fields: any JustTrackSDK.LoggerFields...)
+  func publishMetric(_ metric: JustTrackSDK.Metric, _ value: Swift.Double, _ dimensions: any JustTrackSDK.LoggerFields...)
+  func debug(_ message: Swift.String, _ fields: [any JustTrackSDK.LoggerFields])
+  func info(_ message: Swift.String, _ fields: [any JustTrackSDK.LoggerFields])
+  func warn(_ message: Swift.String, _ fields: [any JustTrackSDK.LoggerFields])
+  func error(_ message: Swift.String, _ fields: [any JustTrackSDK.LoggerFields])
+  func error(_ message: Swift.String, _ exception: any Swift.Error, _ fields: [any JustTrackSDK.LoggerFields])
+  func publishMetric(_ metric: JustTrackSDK.Metric, _ value: Swift.Double, _ dimensions: [any JustTrackSDK.LoggerFields])
+}
+extension JustTrackSDK.Logger {
+  public func debug(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  public func info(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  public func warn(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  public func error(_ message: Swift.String, _ fields: any JustTrackSDK.LoggerFields...)
+  public func error(_ message: Swift.String, _ exception: any Swift.Error, _ fields: any JustTrackSDK.LoggerFields...)
+  public func publishMetric(_ metric: JustTrackSDK.Metric, _ value: Swift.Double, _ dimensions: any JustTrackSDK.LoggerFields...)
+}
+public protocol LoggerFields {
+  func getFields() -> [Swift.String : Swift.String]
+}
+public protocol LoggerFieldsBuilder : JustTrackSDK.LoggerFields {
+  func with(_ field: Swift.String, _ value: Swift.String?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: (any Swift.Error)?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Character?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Bool?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.UInt8?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Int8?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.UInt16?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Int16?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.UInt32?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Int32?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.UInt64?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Int64?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.UInt?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Int?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Float?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Swift.Double?) -> any JustTrackSDK.LoggerFieldsBuilder
+  func with(_ field: Swift.String, _ value: Foundation.Date?) -> any JustTrackSDK.LoggerFieldsBuilder
+}
+extension JustTrackSDK.LoggerFieldsBuilder {
+  public func with(_ field: Swift.String, _ value: Swift.Character?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Bool?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.UInt8?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Int8?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.UInt16?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Int16?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.UInt32?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Int32?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.UInt64?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Int64?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.UInt?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Int?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Float?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Swift.Double?) -> any JustTrackSDK.LoggerFieldsBuilder
+  public func with(_ field: Swift.String, _ value: Foundation.Date?) -> any JustTrackSDK.LoggerFieldsBuilder
+}
+extension Swift.Error {
+  public func justTrackGetErrorDescription() -> Swift.String
+}
+public struct Metric : JustTrackSDK.LoggerFields {
+  public func getFields() -> [Swift.String : Swift.String]
+}
+public struct Money {
+  public let value: Swift.Double
+  public let currency: Swift.String
+  public init(value: Swift.Double, currency: Swift.String)
+  public func validate() throws
+}
+public enum PlatformType : Swift.String, Swift.CustomStringConvertible {
+  case native
+  case unity
+  case reactNative
+  case flutter
+  public var description: Swift.String {
+    get
+  }
+  public init?(rawValue: Swift.String)
+  public typealias RawValue = Swift.String
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public protocol RetargetingParameters {
+  var wasAlreadyInstalled: Swift.Bool { get }
+  var url: Foundation.URL? { get }
+  var parameters: [Swift.String : Swift.String] { get }
+  var promotionParameter: Swift.String? { get }
+}
+public protocol PreliminaryRetargetingParameters : JustTrackSDK.RetargetingParameters {
+  func validate() -> JustTrackSDK.Future<any JustTrackSDK.ValidateResult>
+}
+public protocol ValidateResult {
+  var isValid: Swift.Bool { get }
+  var validParameters: (any JustTrackSDK.RetargetingParameters)? { get }
+  var attributionResponse: any JustTrackSDK.AttributionResponse { get }
+}
+public protocol SDKBuilder {
+  func set(bundleId: Swift.String) -> Self
+  func set(applicationVersion versionName: Swift.String, versionCode: Swift.String) -> Self
+  func set(logger: any JustTrackSDK.Logger) -> Self
+  func set(trackingId: Swift.String, trackingProvider: Swift.String) throws -> Self
+  func set(userId: Swift.String) throws -> Self
+  func set(firebaseAppInstanceId: Swift.String) -> Self
+  func set(odmInfo: Swift.String) -> Self
+  func set(inactivityTimeFrameHours: Swift.Int) -> Self
+  func set(reAttributionTimeFrameDays: Swift.Int) -> Self
+  func set(reFetchReAttributionDelaySeconds: Swift.Int) -> Self
+  func set(attributionRetryDelaySeconds: Swift.Int) -> Self
+  func set(automaticInAppPurchaseTracking: Swift.Bool) -> Self
+  func set(platformType: JustTrackSDK.PlatformType) -> Self
+  func set(manualStart: Swift.Bool) -> Self
+  func set(isLoggingEnabled: Swift.Bool) -> Self
+  func set(serverUrl: Swift.String) throws -> Self
+  func build() throws -> any JustTrackSDK.JustTrackSdk
+}
+public class JustTrackSdkBuilder : JustTrackSDK.SDKBuilder {
+  public init(apiToken: Swift.String)
+  public func set(bundleId: Swift.String) -> Self
+  public func set(applicationVersion versionName: Swift.String, versionCode: Swift.String) -> Self
+  public func set(logger: any JustTrackSDK.Logger) -> Self
+  public func set(trackingId: Swift.String, trackingProvider: Swift.String) throws -> Self
+  public func set(userId: Swift.String) throws -> Self
+  public func set(firebaseAppInstanceId: Swift.String) -> Self
+  public func set(odmInfo: Swift.String) -> Self
+  public func set(inactivityTimeFrameHours: Swift.Int) -> Self
+  public func set(reAttributionTimeFrameDays: Swift.Int) -> Self
+  public func set(reFetchReAttributionDelaySeconds: Swift.Int) -> Self
+  public func set(attributionRetryDelaySeconds: Swift.Int) -> Self
+  public func set(automaticInAppPurchaseTracking: Swift.Bool) -> Self
+  public func set(platformType: JustTrackSDK.PlatformType) -> Self
+  public func set(manualStart: Swift.Bool) -> Self
+  public func set(isLoggingEnabled: Swift.Bool) -> Self
+  public func set(serverUrl: Swift.String) throws -> Self
+  public func build() throws -> any JustTrackSDK.JustTrackSdk
+  @objc deinit
+}
+public protocol Subscription {
+  func unsubscribe()
+}
+public enum Unit : Swift.String, Swift.CaseIterable, Swift.CustomStringConvertible, Swift.Codable {
+  case count
+  case milliseconds
+  case seconds
+  public var description: Swift.String {
+    get
+  }
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [JustTrackSDK.Unit]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [JustTrackSDK.Unit] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum TimeUnitGroup : Swift.Int {
+  case milliseconds
+  case seconds
+  public init?(rawValue: Swift.Int)
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
+public protocol Version : Swift.Equatable {
+  var major: Swift.UInt32 { get }
+  var minor: Swift.UInt32 { get }
+  var patch: Swift.UInt32 { get }
+  var name: Swift.String { get }
+  func compare(_ other: any JustTrackSDK.Version) -> Foundation.ComparisonResult
+}
+extension JustTrackSDK.AdUnit : Swift.Equatable {}
+extension JustTrackSDK.AdUnit : Swift.Hashable {}
+extension JustTrackSDK.AdUnit : Swift.RawRepresentable {}
+extension JustTrackSDK.JtProgressionEvent.Action : Swift.Equatable {}
+extension JustTrackSDK.JtProgressionEvent.Action : Swift.Hashable {}
+extension JustTrackSDK.JtProgressionEvent.Action : Swift.RawRepresentable {}
+extension JustTrackSDK.Dimension : Swift.Equatable {}
+extension JustTrackSDK.Dimension : Swift.Hashable {}
+extension JustTrackSDK.Dimension : Swift.RawRepresentable {}
+extension JustTrackSDK.PlatformType : Swift.Equatable {}
+extension JustTrackSDK.PlatformType : Swift.Hashable {}
+extension JustTrackSDK.PlatformType : Swift.RawRepresentable {}
+extension JustTrackSDK.Unit : Swift.Equatable {}
+extension JustTrackSDK.Unit : Swift.Hashable {}
+extension JustTrackSDK.Unit : Swift.RawRepresentable {}
+extension JustTrackSDK.TimeUnitGroup : Swift.Equatable {}
+extension JustTrackSDK.TimeUnitGroup : Swift.Hashable {}
+extension JustTrackSDK.TimeUnitGroup : Swift.RawRepresentable {}

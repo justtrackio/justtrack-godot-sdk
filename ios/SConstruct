@@ -1,0 +1,204 @@
+#!/usr/bin/env python
+"""SConstruct for the justtrack Godot iOS plugin.
+
+Builds a static library (`libjusttrack_godot.<arch>-<ios|simulator>.<target>.a`)
+that Godot 4.5 links into an exported iOS project alongside the
+`justtrack_godot.gdip` manifest and the `JustTrackSDK.xcframework` pulled in
+via CocoaPods.
+
+Usage:
+    scons platform=ios target=template_release arch=arm64 simulator=no
+    scons platform=ios target=template_release arch=arm64 simulator=yes
+    scons platform=ios target=template_release arch=x86_64 simulator=yes
+
+Outputs appear in `bin/`. `scripts/build-ios.sh` runs all three slices and
+combines them with `xcodebuild -create-xcframework`.
+"""
+
+import os
+import subprocess
+import sys
+
+# ---- Options --------------------------------------------------------------
+
+opts = Variables([], ARGUMENTS)
+opts.Add(EnumVariable("platform", "Target platform", "ios",
+                      allowed_values=("ios",)))
+opts.Add(EnumVariable("target", "Compilation target",
+                      "template_debug",
+                      allowed_values=("template_debug", "template_release")))
+opts.Add(EnumVariable("arch", "CPU architecture", "arm64",
+                      allowed_values=("arm64", "x86_64")))
+opts.Add(BoolVariable("simulator", "Build for the iOS simulator", False))
+opts.Add(PathVariable("godot_headers",
+                      "Path to a Godot source checkout (provides headers)",
+                      "#.build/godot", PathVariable.PathIsDir))
+opts.Add("ios_min_version", "Minimum iOS deployment target", "13.0")
+
+env = Environment(ENV=os.environ, tools=["default"])
+opts.Update(env)
+Help(opts.GenerateHelpText(env))
+
+# ---- SDK + toolchain ------------------------------------------------------
+
+sdk_name = "iphonesimulator" if env["simulator"] else "iphoneos"
+try:
+    sdk_path = subprocess.check_output(
+        ["xcrun", "--sdk", sdk_name, "--show-sdk-path"]).decode().strip()
+except subprocess.CalledProcessError as exc:
+    print("ERROR: failed to locate %s SDK via xcrun: %s" % (sdk_name, exc))
+    sys.exit(1)
+
+cc = subprocess.check_output(["xcrun", "--sdk", sdk_name, "-f", "clang"]).decode().strip()
+cxx = subprocess.check_output(["xcrun", "--sdk", sdk_name, "-f", "clang++"]).decode().strip()
+swiftc = subprocess.check_output(["xcrun", "--sdk", sdk_name, "-f", "swiftc"]).decode().strip()
+ar = subprocess.check_output(["xcrun", "--sdk", sdk_name, "-f", "ar"]).decode().strip()
+ranlib = subprocess.check_output(["xcrun", "--sdk", sdk_name, "-f", "ranlib"]).decode().strip()
+
+env["CC"] = cc
+env["CXX"] = cxx
+env["AR"] = ar
+env["RANLIB"] = ranlib
+
+env["OBJSUFFIX"] = ".o"
+env["LIBPREFIX"] = "lib"
+env["LIBSUFFIX"] = ".a"
+
+arch = env["arch"]
+min_ver_flag = ("-mios-simulator-version-min=%s" if env["simulator"]
+                else "-miphoneos-version-min=%s") % env["ios_min_version"]
+target_triple_os = "ios%s" % env["ios_min_version"]
+target_triple_os_suffix = "-simulator" if env["simulator"] else ""
+target_triple = "%s-apple-%s%s" % (arch, target_triple_os, target_triple_os_suffix)
+
+common_flags = [
+    "-arch", arch,
+    "-isysroot", sdk_path,
+    min_ver_flag,
+    "-fvisibility=hidden",
+]
+
+env.Append(CCFLAGS=common_flags + [
+    "-fobjc-arc",
+    "-fmodules",
+    "-fcxx-modules",
+    "-fno-exceptions",
+])
+env.Append(CXXFLAGS=[
+    "-std=gnu++17",
+    "-DIOS_ENABLED",
+    "-DUNIX_ENABLED",
+    "-DCOREAUDIO_ENABLED",
+    "-DVULKAN_ENABLED",
+    "-DPTRCALL_ENABLED",
+])
+env.Append(LINKFLAGS=common_flags)
+
+if env["target"] == "template_release":
+    env.Append(CCFLAGS=[
+        "-O2", "-DNDEBUG", "-DNS_BLOCK_ASSERTIONS=1",
+        "-fomit-frame-pointer",
+    ])
+else:
+    # DEBUG_ENABLED must match Godot's own template_debug build (see Godot
+    # SConstruct: env.debug_features = target in [editor, template_debug]).
+    # It gates the ABI of ClassDB::bind_methodfi in core/object/class_db.h
+    # (debug takes MethodDefinition, release takes const char*). Mismatch =
+    # undefined symbol errors when linking our plugin into a Debug IPA.
+    env.Append(CCFLAGS=["-O0", "-g", "-DDEBUG", "-DDEBUG_ENABLED"])
+
+# Godot headers live in the source checkout. We need both the repo root and
+# the `platform/ios` subdir for platform-specific includes.
+godot_root = env.Dir(env["godot_headers"]).abspath
+env.Append(CPPPATH=[
+    godot_root,
+    os.path.join(godot_root, "platform", "ios"),
+    "#Sources",
+])
+
+# ---- Swift bridge ---------------------------------------------------------
+#
+# We invoke swiftc directly to emit:
+#   * <build>/JustTrackBridge-<slice>.o  \u2014 linked into the static library
+#   * <build>/swift/justtrack_godot_sdk-Swift.h \u2014 umbrella header imported
+#     by JustTrackGodotPlugin.mm via `#import "justtrack_godot_sdk-Swift.h"`.
+#
+# JustTrackSDK.xcframework is NOT resolved at this stage; Swift import resolution
+# happens later at link time in the host Xcode project, which pulls in the pod.
+# To keep swiftc happy during header generation, we import JustTrackSDK from a
+# pod-provided search path supplied via the SWIFT_SDK_SEARCH env var (set by
+# scripts/build-ios.sh after `pod install` in a bootstrap project).
+
+swift_build_dir = env.Dir("#build/swift-%s-%s%s" % (
+    arch, sdk_name, "-debug" if env["target"] == "template_debug" else "")).abspath
+if not os.path.isdir(swift_build_dir):
+    os.makedirs(swift_build_dir)
+
+swift_sources = [env.File("#Sources/JustTrackBridge.swift").abspath]
+
+swift_obj = os.path.join(swift_build_dir, "JustTrackBridge.o")
+swift_header = os.path.join(swift_build_dir, "justtrack_godot_sdk-Swift.h")
+
+swift_sdk_search = os.environ.get("SWIFT_SDK_SEARCH", "").split(":")
+swift_sdk_search = [p for p in swift_sdk_search if p]
+
+swift_flags = [
+    "-sdk", sdk_path,
+    "-target", target_triple,
+    "-module-name", "justtrack_godot_sdk",
+    "-emit-object",
+    "-parse-as-library",
+    "-O" if env["target"] == "template_release" else "-Onone",
+    "-static",
+    "-emit-objc-header",
+    "-emit-objc-header-path", swift_header,
+    "-o", swift_obj,
+]
+for p in swift_sdk_search:
+    swift_flags += ["-F", p, "-I", p]
+
+swift_cmd = [swiftc] + swift_flags + swift_sources
+
+swift_target = env.Command(
+    [swift_obj, swift_header],
+    swift_sources,
+    " ".join(['"%s"' % a for a in swift_cmd]),
+)
+
+# Expose the generated -Swift.h to the ObjC++ compiler via an include path.
+env.Append(CPPPATH=[swift_build_dir])
+
+# ---- ObjC++ sources -------------------------------------------------------
+
+objcxx_sources = [
+    "Sources/JustTrackGodotPlugin.mm",
+    "Sources/justtrack_plugin_module.cpp",
+]
+
+objects = []
+for src in objcxx_sources:
+    obj = env.Object(
+        target=os.path.join("build", "%s-%s%s" % (
+            os.path.splitext(os.path.basename(src))[0],
+            arch, "-sim" if env["simulator"] else "")),
+        source=src,
+    )
+    env.Depends(obj, swift_target)  # Ensure -Swift.h exists first.
+    objects.append(obj)
+
+objects.append(swift_obj)
+
+# ---- Static library -------------------------------------------------------
+
+lib_name = "justtrack_godot_%s_%s_%s" % (
+    arch,
+    "simulator" if env["simulator"] else "ios",
+    env["target"].replace("template_", ""),
+)
+
+lib = env.StaticLibrary(
+    target=os.path.join("bin", lib_name),
+    source=objects,
+)
+
+env.Default(lib)
